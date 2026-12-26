@@ -28,11 +28,12 @@
     <tbody id="tbody"></tbody>
   </table>
   <script type="module">
-    import { cargarBarrido2026 } from "./js/barrido-loader.js";
     const metaEl = document.getElementById("meta");
     try {
+      const res = await fetch("./barrido_emacruz_2026.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
       const fmt = (n) => Number(n).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const data = await cargarBarrido2026("./data/barrido_emacruz_2026.json");
       metaEl.textContent = `Criterio: ${data.metadata.criterio} | Fuente: ${data.metadata.fuente}`;
       const m = data.metadata;
       document.getElementById("cards").innerHTML = `
