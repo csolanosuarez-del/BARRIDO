@@ -30,7 +30,7 @@
   <script type="module">
     const metaEl = document.getElementById("meta");
     try {
-      const res = await fetch("./barrido_emacruz_2026.json", { cache: "no-store" });
+      const res = await fetch(`./barrido_emacruz_2026.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const fmt = (n) => Number(n).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
