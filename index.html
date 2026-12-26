@@ -3,50 +3,82 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BARRIDO EMACRUZ 2026 — Sectores y Filtros</title>
+  <title>BARRIDO EMACRUZ 2026 — Explorador de Sectores</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root { --bg:#f8fafc; --card:#fff; --line:#cbd5e1; --ink:#0f172a; --muted:#475569; --pri:#1f3a4d; }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 18px; background: var(--bg); color: var(--ink); }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; background: var(--bg); color: var(--ink); }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
     .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-    .val { font-size: 21px; font-weight: 700; margin-top: 4px; }
+    .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab { padding: 8px 14px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 600; }
     .tab.active { background: var(--pri); color: #fff; border-color: var(--pri); }
     .panel { display: none; }
     .panel.active { display: block; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    input, select, label.btn { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink); }
-    label.btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; background: #e6eef2; }
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    input, select, button.btn { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink); }
+    button.btn { cursor: pointer; font-weight: 600; background: #e6eef2; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+    .table-wrap { overflow: auto; max-height: 65vh; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 13px; white-space: nowrap; }
-    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-    th { background: var(--pri); color: #fff; position: sticky; top: 0; }
-    .hint { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 12.5px; white-space: nowrap; }
+    th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3), th:nth-child(6), td:nth-child(6), th:nth-child(7), td:nth-child(7), th:nth-child(8), td:nth-child(8) { text-align: left; }
+    th { background: var(--pri); color: #fff; position: sticky; top: 0; z-index: 1; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: #f1f5f9; }
+    dialog { border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: 540px; width: 92%; }
+    .kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: 13px; margin: 10px 0; }
   </style>
 </head>
 <body>
   <h1>BARRIDO EMACRUZ 2026</h1>
-  <div class="sub" id="meta">Cargando resumen...</div>
-
+  <div class="sub" id="meta">Cargando datos...</div>
   <div class="cards" id="cards"></div>
 
   <div class="tabs">
-    <button class="tab active" data-tab="resumen">Resumen Mensual y Distritos</button>
-    <button class="tab" data-tab="sectores">Explorador de Sectores (CSV/JSON)</button>
+    <button class="tab active" data-tab="sectores">Sectores (Filtros)</button>
+    <button class="tab" data-tab="resumen">Resumen Mensual y Gráficos</button>
   </div>
 
-  <section id="panel-resumen" class="panel active">
+  <section id="panel-sectores" class="panel active">
+    <div class="filters">
+      <input id="qBuscar" type="search" placeholder="Buscar COD, UV, zona..." />
+      <select id="fTipo"><option value="">Tipo: Todos</option><option value="MANUAL">Manual</option><option value="MECANIZADO">Mecanizado</option></select>
+      <select id="fDistrito"><option value="">Distrito: Todos</option></select>
+      <select id="fUv"><option value="">UV: Todos</option></select>
+      <select id="fAnillo"><option value="">Anillo: Todos</option></select>
+      <select id="fFrecuencia"><option value="">Frecuencia: Todos</option></select>
+      <select id="fTurno"><option value="">Turno: Todos</option></select>
+      <button class="btn" id="btnLimpiar">Limpiar filtros</button>
+    </div>
+    <div class="toolbar">
+      <div id="infoFiltro">0 sectores</div>
+      <button class="btn" id="btnExportCsv">Exportar CSV filtrado</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>COD</th><th>Tipo</th><th>Zona / Freq.</th><th>Distrito</th><th>UV</th>
+            <th>Anillo</th><th>Frecuencia</th><th>Turno</th><th>KM Eje</th>
+            <th>Vcs</th><th>Base KM</th><th>Anual 2026 (km)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySectores"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-resumen" class="panel">
     <div class="grid2">
-      <div class="card"><canvas id="chartMensual" height="150"></canvas></div>
-      <div class="card"><canvas id="chartDistritos" height="150"></canvas></div>
+      <div class="card"><canvas id="chartMensual" height="160"></canvas></div>
+      <div class="card"><canvas id="chartDistritos" height="160"></canvas></div>
     </div>
     <div class="table-wrap">
       <table>
@@ -58,36 +90,21 @@
     </div>
   </section>
 
-  <section id="panel-sectores" class="panel">
-    <div class="filters">
-      <input id="qBuscar" type="search" placeholder="Buscar COD / SECTOR / UV..." />
-      <select id="fTipo"><option value="">Tipo: Todos</option><option value="MANUAL">Manual</option><option value="MECANIZADO">Mecanizado</option></select>
-      <select id="fDistrito"><option value="">Distrito: Todos</option></select>
-      <select id="fUv"><option value="">UV: Todas</option></select>
-      <select id="fAnillo"><option value="">Anillo: Todos</option></select>
-      <select id="fFrecuencia"><option value="">Frecuencia: Todas</option></select>
-      <select id="fTurno"><option value="">Turno: Todos</option></select>
-      <label class="btn">Cargar CSV/JSON <input id="fileInput" type="file" accept=".csv,.json" multiple hidden /></label>
-    </div>
-    <div class="hint" id="sectorCount">Sin detalle de sectores cargado aún. Sube CSV/JSON exportados de tu Excel (intenta cargar automáticamente ./data/sectores_manual.csv y ./data/sectores_mecanizado.csv si existen).</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th><th>Tipo</th><th>Distrito</th><th>UV</th><th>Anillo</th>
-            <th>Frecuencia</th><th>Turno</th><th>KM Eje</th><th>Vcs Turno</th><th>Total KM</th>
-          </tr>
-        </thead>
-        <tbody id="tbodySectores"></tbody>
-      </table>
-    </div>
-  </section>
+  <dialog id="dlgSector">
+    <h3 id="dlgTitle" style="margin:0 0 8px;"></h3>
+    <div class="kv" id="dlgBody"></div>
+    <div style="text-align:right;margin-top:12px;"><button class="btn" id="dlgClose">Cerrar</button></div>
+  </dialog>
 
   <script type="module">
     const fmt = (n) => Number(n || 0).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const metaEl = document.getElementById("meta");
+    const res = await fetch(`./barrido_emacruz_2026.json?t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    const m = data.metadata;
+    const sectores = data.sectores || [];
 
-    // Pestañas
+    document.getElementById("meta").textContent = `Criterio: ${m.criterio} | ${m.sectores_manuales} sectores manuales + ${m.sectores_mecanizados} BM`;
+
     document.querySelectorAll(".tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -97,103 +114,22 @@
       });
     });
 
-    // Cargar JSON base existente
-    const res = await fetch(`./barrido_emacruz_2026.json?t=${Date.now()}`, { cache: "no-store" });
-    const data = await res.json();
-    const m = data.metadata;
-    metaEl.textContent = `Criterio: ${m.criterio} | Sectores: ${m.sectores_manuales} manuales + ${m.sectores_mecanizados} BM`;
-
-    document.getElementById("cards").innerHTML = `
-      <div class="card"><div class="label">Total Anual</div><div class="val">${fmt(m.total_anual_km)} km</div></div>
-      <div class="card"><div class="label">Manual Anual</div><div class="val">${fmt(m.total_anual_manual_km)} km</div></div>
-      <div class="card"><div class="label">Mecanizado Anual</div><div class="val">${fmt(m.total_anual_mecanizado_km)} km</div></div>
-      <div class="card"><div class="label">Sectores Filtrados</div><div class="val" id="kpiSectores">0</div></div>
-    `;
-
-    document.getElementById("tbodyMensual").innerHTML = data.mensual.map(r => `
-      <tr>
-        <td>${r.nombre}</td><td>${r.dias_calendario}</td>
-        <td>${fmt(r.manual_km)}</td><td>${fmt(r.mecanizado_km)}</td><td><strong>${fmt(r.total_km)}</strong></td>
-      </tr>
-    `).join("");
-
-    new Chart(document.getElementById("chartMensual"), {
-      type: "bar",
-      data: {
-        labels: data.mensual.map(r => r.nombre.slice(0, 3)),
-        datasets: [
-          { label: "Manual (km)", data: data.mensual.map(r => r.manual_km), backgroundColor: "#1f3a4d" },
-          { label: "Mecanizado (km)", data: data.mensual.map(r => r.mecanizado_km), backgroundColor: "#3a6073" }
-        ]
-      },
-      options: { responsive: true, plugins: { title: { display: true, text: "KM Mensuales 2026" } }, scales: { x: { stacked: true }, y: { stacked: true } } }
-    });
-
-    const topDist = (data.distrito_turno_base || []).slice(0, 12);
-    new Chart(document.getElementById("chartDistritos"), {
-      type: "bar",
-      data: {
-        labels: topDist.map(d => "D" + d.distrito),
-        datasets: [{ label: "Total KM Base", data: topDist.map(d => d.total_km), backgroundColor: "#0f766e" }]
-      },
-      options: { responsive: true, plugins: { title: { display: true, text: "Top Distritos (KM Base)" } } }
-    });
-
-    // Explorador de sectores (CSV o JSON)
-    let sectores = [];
-    const pick = (row, keys) => {
-      for (const k of keys) {
-        const found = Object.keys(row).find(x => x.trim().toUpperCase() === k);
-        if (found && row[found] !== undefined && String(row[found]).trim() !== "") return String(row[found]).trim();
-      }
-      return "";
-    };
-    const toNum = (v) => Number(String(v || "0").replace(/\s+/g, "").replace(",", ".")) || 0;
-
-    function normalizeRows(rows, defaultTipo = "MANUAL") {
-      return rows.map(r => {
-        const cod = pick(r, ["COD", "SECTOR", "CODIGO"]);
-        if (!cod) return null;
-        const tipoRaw = pick(r, ["TIPO"]).toUpperCase();
-        const tipo = tipoRaw || (cod.toUpperCase().startsWith("BM") ? "MECANIZADO" : defaultTipo);
-        return {
-          cod,
-          tipo,
-          distrito: pick(r, ["DISTRITO", "DTTO", "D"]),
-          uv: pick(r, ["UV", "U.V.", "UNIDAD_VECINAL"]),
-          anillo: pick(r, ["ANILLO"]),
-          frecuencia: pick(r, ["DIASEMANA", "FRECUENCIA", "FREQUENCIA"]),
-          turno: pick(r, ["TURNO"]),
-          kmEje: toNum(pick(r, ["KM EJE", "KM", "KM_EJE"])),
-          vcsTurno: toNum(pick(r, ["VCS TURNO", "VCS_TURNO", "VUELTAS"])),
-          totalKm: toNum(pick(r, ["TOTAL KM", "TOTAL_KM", "KM TOTAL"]))
-        };
-      }).filter(Boolean);
-    }
-
-    function parseCsv(text) {
-      const sep = text.includes(";") && !text.includes(",") ? ";" : ",";
-      const lines = text.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) return [];
-      const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, "").trim());
-      return lines.slice(1).map(line => {
-        const vals = line.split(sep).map(v => v.replace(/^"|"$/g, "").trim());
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = vals[i] ?? "");
-        return obj;
-      });
-    }
-
-    function fillSelect(id, values) {
+    const fillSelect = (id, vals) => {
       const el = document.getElementById(id);
-      const prev = el.value;
       const label = el.options[0].textContent;
-      const uniq = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+      const uniq = [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
       el.innerHTML = `<option value="">${label}</option>` + uniq.map(v => `<option value="${v}">${v}</option>`).join("");
-      if (uniq.includes(prev)) el.value = prev;
-    }
+    };
+    fillSelect("fDistrito", sectores.map(s => s.distrito));
+    fillSelect("fUv", sectores.map(s => s.uv));
+    fillSelect("fAnillo", sectores.map(s => s.anillo));
+    fillSelect("fFrecuencia", sectores.map(s => s.frecuencia));
+    fillSelect("fTurno", sectores.map(s => s.turno));
 
-    function renderSectores() {
+    let currentFiltered = sectores;
+    const ids = ["qBuscar","fTipo","fDistrito","fUv","fAnillo","fFrecuencia","fTurno"];
+
+    function render() {
       const q = document.getElementById("qBuscar").value.trim().toLowerCase();
       const tipo = document.getElementById("fTipo").value;
       const dist = document.getElementById("fDistrito").value;
@@ -202,68 +138,104 @@
       const freq = document.getElementById("fFrecuencia").value;
       const turno = document.getElementById("fTurno").value;
 
-      const filtered = sectores.filter(s =>
+      currentFiltered = sectores.filter(s =>
         (!tipo || s.tipo === tipo) &&
         (!dist || s.distrito === dist) &&
         (!uv || s.uv === uv) &&
         (!anillo || s.anillo === anillo) &&
         (!freq || s.frecuencia === freq) &&
         (!turno || s.turno === turno) &&
-        (!q || `${s.cod} ${s.distrito} ${s.uv} ${s.anillo} ${s.frecuencia} ${s.turno}`.toLowerCase().includes(q))
+        (!q || `${s.cod} ${s.frecuencia_nombre} ${s.distrito} ${s.uv} ${s.anillo} ${s.frecuencia} ${s.turno}`.toLowerCase().includes(q))
       );
 
-      document.getElementById("kpiSectores").textContent = filtered.length;
-      const sumKm = filtered.reduce((acc, s) => acc + s.totalKm, 0);
-      document.getElementById("sectorCount").textContent = `Mostrando ${filtered.length} de ${sectores.length} sectores | Suma KM base: ${fmt(sumKm)} km`;
+      const sumAnual = currentFiltered.reduce((a, s) => a + (s.anual_2026_km || 0), 0);
+      const sumBase = currentFiltered.reduce((a, s) => a + (s.total_km_base || 0), 0);
 
-      document.getElementById("tbodySectores").innerHTML = filtered.slice(0, 500).map(s => `
-        <tr>
-          <td><strong>${s.cod}</strong></td><td>${s.tipo}</td><td>${s.distrito}</td><td>${s.uv}</td>
-          <td>${s.anillo}</td><td>${s.frecuencia}</td><td>${s.turno}</td>
-          <td>${fmt(s.kmEje)}</td><td>${s.vcsTurno}</td><td><strong>${fmt(s.totalKm)}</strong></td>
+      document.getElementById("cards").innerHTML = `
+        <div class="card"><div class="label">Total Anual Contrato</div><div class="val">${fmt(m.total_anual_km)} km</div></div>
+        <div class="card"><div class="label">Sectores Filtrados</div><div class="val">${currentFiltered.length}</div></div>
+        <div class="card"><div class="label">Anual 2026 (Filtro)</div><div class="val">${fmt(sumAnual)} km</div></div>
+        <div class="card"><div class="label">Base Planilla (Filtro)</div><div class="val">${fmt(sumBase)} km</div></div>
+      `;
+      document.getElementById("infoFiltro").textContent = `Mostrando ${currentFiltered.length} de ${sectores.length} sectores (clic en una fila para ver meses)`;
+
+      document.getElementById("tbodySectores").innerHTML = currentFiltered.map((s, idx) => `
+        <tr class="clickable" data-idx="${idx}">
+          <td><strong>${s.cod}</strong></td><td>${s.tipo}</td><td>${s.frecuencia_nombre}</td>
+          <td>${s.distrito}</td><td>${s.uv}</td><td>${s.anillo}</td>
+          <td>${s.frecuencia}</td><td>${s.turno}</td><td>${fmt(s.km_eje)}</td>
+          <td>${s.vcs_turno}</td><td>${fmt(s.total_km_base)}</td><td><strong>${fmt(s.anual_2026_km)}</strong></td>
         </tr>
       `).join("");
     }
 
-    async function ingestFiles(files) {
-      for (const file of files) {
-        const text = await file.text();
-        const defTipo = file.name.toLowerCase().includes("mecan") ? "MECANIZADO" : "MANUAL";
-        const parsed = file.name.toLowerCase().endsWith(".json")
-          ? normalizeRows(Array.isArray(JSON.parse(text)) ? JSON.parse(text) : (JSON.parse(text).sectores || []), defTipo)
-          : normalizeRows(parseCsv(text), defTipo);
-        sectores = sectores.concat(parsed);
-      }
-      fillSelect("fDistrito", sectores.map(s => s.distrito));
-      fillSelect("fUv", sectores.map(s => s.uv));
-      fillSelect("fAnillo", sectores.map(s => s.anillo));
-      fillSelect("fFrecuencia", sectores.map(s => s.frecuencia));
-      fillSelect("fTurno", sectores.map(s => s.turno));
-      renderSectores();
-    }
+    document.getElementById("tbodySectores").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-idx]");
+      if (!tr) return;
+      const s = currentFiltered[Number(tr.dataset.idx)];
+      const meses = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+      document.getElementById("dlgTitle").textContent = `${s.cod} (${s.tipo})`;
+      document.getElementById("dlgBody").innerHTML = `
+        <b>Zona / Freq.:</b><span>${s.frecuencia_nombre || "-"}</span>
+        <b>Distrito / UV:</b><span>${s.distrito || "-"} / ${s.uv || "-"}</span>
+        <b>Anillo:</b><span>${s.anillo || "-"}</span>
+        <b>Frecuencia:</b><span>${s.frecuencia || "-"}</span>
+        <b>Turno:</b><span>${s.turno || "-"}</span>
+        <b>Personal:</b><span>${s.personal_total ?? 0}</span>
+        <b>Anual 2026:</b><span><strong>${fmt(s.anual_2026_km)} km</strong></span>
+        <b>Mensual 2026:</b><span>${(s.mensual_2026_km || []).map((v,i)=>`${meses[i]}: ${fmt(v)}`).join(" · ")}</span>
+      `;
+      document.getElementById("dlgSector").showModal();
+    });
+    document.getElementById("dlgClose").addEventListener("click", () => document.getElementById("dlgSector").close());
 
-    document.getElementById("fileInput").addEventListener("change", (e) => ingestFiles(e.target.files));
-    ["qBuscar","fTipo","fDistrito","fUv","fAnillo","fFrecuencia","fTurno"].forEach(id =>
-      document.getElementById(id).addEventListener("input", renderSectores)
-    );
+    ids.forEach(id => document.getElementById(id).addEventListener("input", render));
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      ids.forEach(id => document.getElementById(id).value = "");
+      render();
+    });
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const headers = ["COD","TIPO","ZONA_FREQ","DISTRITO","UV","ANILLO","FRECUENCIA","TURNO","KM_EJE","VCS_TURNO","TOTAL_KM_BASE","ANUAL_2026_KM"];
+      const rows = currentFiltered.map(s => [s.cod,s.tipo,s.frecuencia_nombre,s.distrito,s.uv,s.anillo,s.frecuencia,s.turno,s.km_eje,s.vcs_turno,s.total_km_base,s.anual_2026_km]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "barrido_emacruz_2026_filtrado.csv";
+      a.click();
+    });
 
-    // Intento opcional de autocarga si subes CSVs a ./data/
-    for (const [path, tipo] of [["./data/sectores_manual.csv", "MANUAL"], ["./data/sectores_mecanizado.csv", "MECANIZADO"]]) {
-      try {
-        const r = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
-        if (r.ok) {
-          sectores = sectores.concat(normalizeRows(parseCsv(await r.text()), tipo));
-        }
-      } catch (_) {}
+    document.getElementById("tbodyMensual").innerHTML = data.mensual.map(r => `
+      <tr><td>${r.nombre}</td><td>${r.dias_calendario}</td><td>${fmt(r.manual_km)}</td><td>${fmt(r.mecanizado_km)}</td><td><strong>${fmt(r.total_km)}</strong></td></tr>
+    `).join("");
+
+    new Chart(document.getElementById("chartMensual"), {
+      type: "bar",
+      data: {
+        labels: data.mensual.map(r => r.nombre.slice(0,3)),
+        datasets: [
+          { label: "Manual", data: data.mensual.map(r => r.manual_km), backgroundColor: "#1f3a4d" },
+          { label: "Mecanizado", data: data.mensual.map(r => r.mecanizado_km), backgroundColor: "#3a6073" }
+        ]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "KM Mensuales 2026" } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+
+    const byDist = {};
+    for (const s of sectores) {
+      const k = s.distrito || "S/D";
+      byDist[k] = (byDist[k] || 0) + (s.anual_2026_km || 0);
     }
-    if (sectores.length) {
-      fillSelect("fDistrito", sectores.map(s => s.distrito));
-      fillSelect("fUv", sectores.map(s => s.uv));
-      fillSelect("fAnillo", sectores.map(s => s.anillo));
-      fillSelect("fFrecuencia", sectores.map(s => s.frecuencia));
-      fillSelect("fTurno", sectores.map(s => s.turno));
-      renderSectores();
-    }
+    const topDist = Object.entries(byDist).sort((a,b) => b[1]-a[1]).slice(0,12);
+    new Chart(document.getElementById("chartDistritos"), {
+      type: "bar",
+      data: {
+        labels: topDist.map(d => "D" + d[0]),
+        datasets: [{ label: "Anual 2026 (km)", data: topDist.map(d => d[1]), backgroundColor: "#0f766e" }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "Top Distritos (Anual 2026)" } } }
+    });
+
+    render();
   </script>
 </body>
 </html>
