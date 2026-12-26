@@ -1,272 +1,241 @@
-{
-  "metadata": {
-    "anio": 2026,
-    "criterio": "frecuencia_calendario_sin_descuento_feriados",
-    "fuente": "TABLA BARRIDO EMACRUZ.xlsx (PLANILLA PARA FACTURACION + Barrido Mecanizado)",
-    "sectores_manuales": 358,
-    "sectores_mecanizados": 9,
-    "total_anual_manual_km": 340166.97,
-    "total_anual_mecanizado_km": 31364.61,
-    "total_anual_km": 371531.58
-  },
-  "mensual": [
-    {
-      "mes": 1,
-      "nombre": "Enero",
-      "dias_calendario": 31,
-      "manual_km": 29258.69,
-      "mecanizado_km": 2695.49,
-      "total_km": 31954.17
-    },
-    {
-      "mes": 2,
-      "nombre": "Febrero",
-      "dias_calendario": 28,
-      "manual_km": 26084.56,
-      "mecanizado_km": 2405.25,
-      "total_km": 28489.81
-    },
-    {
-      "mes": 3,
-      "nombre": "Marzo",
-      "dias_calendario": 31,
-      "manual_km": 28362.37,
-      "mecanizado_km": 2618.79,
-      "total_km": 30981.16
-    },
-    {
-      "mes": 4,
-      "nombre": "Abril",
-      "dias_calendario": 30,
-      "manual_km": 28221.5,
-      "mecanizado_km": 2599.13,
-      "total_km": 30820.63
-    },
-    {
-      "mes": 5,
-      "nombre": "Mayo",
-      "dias_calendario": 31,
-      "manual_km": 28381.42,
-      "mecanizado_km": 2618.79,
-      "total_km": 31000.21
-    },
-    {
-      "mes": 6,
-      "nombre": "Junio",
-      "dias_calendario": 30,
-      "manual_km": 28171.89,
-      "mecanizado_km": 2599.13,
-      "total_km": 30771.03
-    },
-    {
-      "mes": 7,
-      "nombre": "Julio",
-      "dias_calendario": 31,
-      "manual_km": 29273.2,
-      "mecanizado_km": 2696.67,
-      "total_km": 31969.87
-    },
-    {
-      "mes": 8,
-      "nombre": "Agosto",
-      "dias_calendario": 31,
-      "manual_km": 28379.86,
-      "mecanizado_km": 2618.79,
-      "total_km": 30998.66
-    },
-    {
-      "mes": 9,
-      "nombre": "Septiembre",
-      "dias_calendario": 30,
-      "manual_km": 28190.94,
-      "mecanizado_km": 2599.13,
-      "total_km": 30790.07
-    },
-    {
-      "mes": 10,
-      "nombre": "Octubre",
-      "dias_calendario": 31,
-      "manual_km": 29258.69,
-      "mecanizado_km": 2695.49,
-      "total_km": 31954.17
-    },
-    {
-      "mes": 11,
-      "nombre": "Noviembre",
-      "dias_calendario": 30,
-      "manual_km": 27325.18,
-      "mecanizado_km": 2522.44,
-      "total_km": 29847.62
-    },
-    {
-      "mes": 12,
-      "nombre": "Diciembre",
-      "dias_calendario": 31,
-      "manual_km": 29258.69,
-      "mecanizado_km": 2695.49,
-      "total_km": 31954.17
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BARRIDO EMACRUZ 2026 — Explorador de Sectores</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --line:#cbd5e1; --ink:#0f172a; --muted:#475569; --pri:#1f3a4d; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; background: var(--bg); color: var(--ink); }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab { padding: 8px 14px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    input, select, button.btn { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink); }
+    button.btn { cursor: pointer; font-weight: 600; background: #e6eef2; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+    .table-wrap { overflow: auto; max-height: 65vh; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 12.5px; white-space: nowrap; }
+    th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3), th:nth-child(6), td:nth-child(6), th:nth-child(7), td:nth-child(7), th:nth-child(8), td:nth-child(8) { text-align: left; }
+    th { background: var(--pri); color: #fff; position: sticky; top: 0; z-index: 1; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: #f1f5f9; }
+    dialog { border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: 540px; width: 92%; }
+    .kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: 13px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>BARRIDO EMACRUZ 2026</h1>
+  <div class="sub" id="meta">Cargando datos...</div>
+  <div class="cards" id="cards"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="sectores">Sectores (Filtros)</button>
+    <button class="tab" data-tab="resumen">Resumen Mensual y Gráficos</button>
+  </div>
+
+  <section id="panel-sectores" class="panel active">
+    <div class="filters">
+      <input id="qBuscar" type="search" placeholder="Buscar COD, UV, zona..." />
+      <select id="fTipo"><option value="">Tipo: Todos</option><option value="MANUAL">Manual</option><option value="MECANIZADO">Mecanizado</option></select>
+      <select id="fDistrito"><option value="">Distrito: Todos</option></select>
+      <select id="fUv"><option value="">UV: Todos</option></select>
+      <select id="fAnillo"><option value="">Anillo: Todos</option></select>
+      <select id="fFrecuencia"><option value="">Frecuencia: Todos</option></select>
+      <select id="fTurno"><option value="">Turno: Todos</option></select>
+      <button class="btn" id="btnLimpiar">Limpiar filtros</button>
+    </div>
+    <div class="toolbar">
+      <div id="infoFiltro">0 sectores</div>
+      <button class="btn" id="btnExportCsv">Exportar CSV filtrado</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>COD</th><th>Tipo</th><th>Zona / Freq.</th><th>Distrito</th><th>UV</th>
+            <th>Anillo</th><th>Frecuencia</th><th>Turno</th><th>KM Eje</th>
+            <th>Vcs</th><th>Base KM</th><th>Anual 2026 (km)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySectores"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-resumen" class="panel">
+    <div class="grid2">
+      <div class="card"><canvas id="chartMensual" height="160"></canvas></div>
+      <div class="card"><canvas id="chartDistritos" height="160"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Mes</th><th>Días</th><th>Manual (km)</th><th>Mecanizado (km)</th><th>Total (km)</th></tr>
+        </thead>
+        <tbody id="tbodyMensual"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <dialog id="dlgSector">
+    <h3 id="dlgTitle" style="margin:0 0 8px;"></h3>
+    <div class="kv" id="dlgBody"></div>
+    <div style="text-align:right;margin-top:12px;"><button class="btn" id="dlgClose">Cerrar</button></div>
+  </dialog>
+
+  <script type="module">
+    const fmt = (n) => Number(n || 0).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const res = await fetch(`./barrido_emacruz_2026.json?t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    const m = data.metadata;
+    const sectores = data.sectores || [];
+
+    document.getElementById("meta").textContent = `Criterio: ${m.criterio} | ${m.sectores_manuales} sectores manuales + ${m.sectores_mecanizados} BM`;
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const fillSelect = (id, vals) => {
+      const el = document.getElementById(id);
+      const label = el.options[0].textContent;
+      const uniq = [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+      el.innerHTML = `<option value="">${label}</option>` + uniq.map(v => `<option value="${v}">${v}</option>`).join("");
+    };
+    fillSelect("fDistrito", sectores.map(s => s.distrito));
+    fillSelect("fUv", sectores.map(s => s.uv));
+    fillSelect("fAnillo", sectores.map(s => s.anillo));
+    fillSelect("fFrecuencia", sectores.map(s => s.frecuencia));
+    fillSelect("fTurno", sectores.map(s => s.turno));
+
+    let currentFiltered = sectores;
+    const ids = ["qBuscar","fTipo","fDistrito","fUv","fAnillo","fFrecuencia","fTurno"];
+
+    function render() {
+      const q = document.getElementById("qBuscar").value.trim().toLowerCase();
+      const tipo = document.getElementById("fTipo").value;
+      const dist = document.getElementById("fDistrito").value;
+      const uv = document.getElementById("fUv").value;
+      const anillo = document.getElementById("fAnillo").value;
+      const freq = document.getElementById("fFrecuencia").value;
+      const turno = document.getElementById("fTurno").value;
+
+      currentFiltered = sectores.filter(s =>
+        (!tipo || s.tipo === tipo) &&
+        (!dist || s.distrito === dist) &&
+        (!uv || s.uv === uv) &&
+        (!anillo || s.anillo === anillo) &&
+        (!freq || s.frecuencia === freq) &&
+        (!turno || s.turno === turno) &&
+        (!q || `${s.cod} ${s.frecuencia_nombre} ${s.distrito} ${s.uv} ${s.anillo} ${s.frecuencia} ${s.turno}`.toLowerCase().includes(q))
+      );
+
+      const sumAnual = currentFiltered.reduce((a, s) => a + (s.anual_2026_km || 0), 0);
+      const sumBase = currentFiltered.reduce((a, s) => a + (s.total_km_base || 0), 0);
+
+      document.getElementById("cards").innerHTML = `
+        <div class="card"><div class="label">Total Anual Contrato</div><div class="val">${fmt(m.total_anual_km)} km</div></div>
+        <div class="card"><div class="label">Sectores Filtrados</div><div class="val">${currentFiltered.length}</div></div>
+        <div class="card"><div class="label">Anual 2026 (Filtro)</div><div class="val">${fmt(sumAnual)} km</div></div>
+        <div class="card"><div class="label">Base Planilla (Filtro)</div><div class="val">${fmt(sumBase)} km</div></div>
+      `;
+      document.getElementById("infoFiltro").textContent = `Mostrando ${currentFiltered.length} de ${sectores.length} sectores (clic en una fila para ver meses)`;
+
+      document.getElementById("tbodySectores").innerHTML = currentFiltered.map((s, idx) => `
+        <tr class="clickable" data-idx="${idx}">
+          <td><strong>${s.cod}</strong></td><td>${s.tipo}</td><td>${s.frecuencia_nombre}</td>
+          <td>${s.distrito}</td><td>${s.uv}</td><td>${s.anillo}</td>
+          <td>${s.frecuencia}</td><td>${s.turno}</td><td>${fmt(s.km_eje)}</td>
+          <td>${s.vcs_turno}</td><td>${fmt(s.total_km_base)}</td><td><strong>${fmt(s.anual_2026_km)}</strong></td>
+        </tr>
+      `).join("");
     }
-  ],
-  "distrito_turno_base": [
-    {
-      "distrito": "11",
-      "diurno": 0.0,
-      "diurno_nocturno": 3755.86,
-      "nocturno": 1867.14,
-      "diurno_mantenimiento_nocturno": 1601.2,
-      "total_km": 7224.21
-    },
-    {
-      "distrito": "1",
-      "diurno": 4949.35,
-      "diurno_nocturno": 0.0,
-      "nocturno": 331.86,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 5281.21
-    },
-    {
-      "distrito": "4",
-      "diurno": 4011.6,
-      "diurno_nocturno": 0.0,
-      "nocturno": 157.06,
-      "diurno_mantenimiento_nocturno": 296.98,
-      "total_km": 4465.65
-    },
-    {
-      "distrito": "2",
-      "diurno": 3932.75,
-      "diurno_nocturno": 0.0,
-      "nocturno": 334.18,
-      "diurno_mantenimiento_nocturno": 104.92,
-      "total_km": 4371.86
-    },
-    {
-      "distrito": "3",
-      "diurno": 2326.71,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 279.88,
-      "total_km": 2606.59
-    },
-    {
-      "distrito": "9",
-      "diurno": 714.09,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 714.09
-    },
-    {
-      "distrito": "5",
-      "diurno": 697.03,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 697.03
-    },
-    {
-      "distrito": "10",
-      "diurno": 681.74,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 681.74
-    },
-    {
-      "distrito": "1-4",
-      "diurno": 244.64,
-      "diurno_nocturno": 0.0,
-      "nocturno": 81.04,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 325.68
-    },
-    {
-      "distrito": "2-3",
-      "diurno": 84.88,
-      "diurno_nocturno": 185.3,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 270.18
-    },
-    {
-      "distrito": "1-5",
-      "diurno": 237.63,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 237.63
-    },
-    {
-      "distrito": "11-2-3-4",
-      "diurno": 0.0,
-      "diurno_nocturno": 198.32,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 198.32
-    },
-    {
-      "distrito": "11-2-4-1",
-      "diurno": 0.0,
-      "diurno_nocturno": 190.09,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 190.09
-    },
-    {
-      "distrito": "3-4",
-      "diurno": 168.15,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 168.15
-    },
-    {
-      "distrito": "9-10",
-      "diurno": 151.83,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 151.83
-    },
-    {
-      "distrito": "1-10",
-      "diurno": 106.81,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 106.81
-    },
-    {
-      "distrito": "5-6-PI",
-      "diurno": 81.95,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 81.95
-    },
-    {
-      "distrito": "3-9",
-      "diurno": 80.91,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 80.91
-    },
-    {
-      "distrito": "1-2",
-      "diurno": 77.96,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 77.96
-    },
-    {
-      "distrito": "4-10",
-      "diurno": 41.17,
-      "diurno_nocturno": 0.0,
-      "nocturno": 0.0,
-      "diurno_mantenimiento_nocturno": 0.0,
-      "total_km": 41.17
+
+    document.getElementById("tbodySectores").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-idx]");
+      if (!tr) return;
+      const s = currentFiltered[Number(tr.dataset.idx)];
+      const meses = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+      document.getElementById("dlgTitle").textContent = `${s.cod} (${s.tipo})`;
+      document.getElementById("dlgBody").innerHTML = `
+        <b>Zona / Freq.:</b><span>${s.frecuencia_nombre || "-"}</span>
+        <b>Distrito / UV:</b><span>${s.distrito || "-"} / ${s.uv || "-"}</span>
+        <b>Anillo:</b><span>${s.anillo || "-"}</span>
+        <b>Frecuencia:</b><span>${s.frecuencia || "-"}</span>
+        <b>Turno:</b><span>${s.turno || "-"}</span>
+        <b>Personal:</b><span>${s.personal_total ?? 0}</span>
+        <b>Anual 2026:</b><span><strong>${fmt(s.anual_2026_km)} km</strong></span>
+        <b>Mensual 2026:</b><span>${(s.mensual_2026_km || []).map((v,i)=>`${meses[i]}: ${fmt(v)}`).join(" · ")}</span>
+      `;
+      document.getElementById("dlgSector").showModal();
+    });
+    document.getElementById("dlgClose").addEventListener("click", () => document.getElementById("dlgSector").close());
+
+    ids.forEach(id => document.getElementById(id).addEventListener("input", render));
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      ids.forEach(id => document.getElementById(id).value = "");
+      render();
+    });
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const headers = ["COD","TIPO","ZONA_FREQ","DISTRITO","UV","ANILLO","FRECUENCIA","TURNO","KM_EJE","VCS_TURNO","TOTAL_KM_BASE","ANUAL_2026_KM"];
+      const rows = currentFiltered.map(s => [s.cod,s.tipo,s.frecuencia_nombre,s.distrito,s.uv,s.anillo,s.frecuencia,s.turno,s.km_eje,s.vcs_turno,s.total_km_base,s.anual_2026_km]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "barrido_emacruz_2026_filtrado.csv";
+      a.click();
+    });
+
+    document.getElementById("tbodyMensual").innerHTML = data.mensual.map(r => `
+      <tr><td>${r.nombre}</td><td>${r.dias_calendario}</td><td>${fmt(r.manual_km)}</td><td>${fmt(r.mecanizado_km)}</td><td><strong>${fmt(r.total_km)}</strong></td></tr>
+    `).join("");
+
+    new Chart(document.getElementById("chartMensual"), {
+      type: "bar",
+      data: {
+        labels: data.mensual.map(r => r.nombre.slice(0,3)),
+        datasets: [
+          { label: "Manual", data: data.mensual.map(r => r.manual_km), backgroundColor: "#1f3a4d" },
+          { label: "Mecanizado", data: data.mensual.map(r => r.mecanizado_km), backgroundColor: "#3a6073" }
+        ]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "KM Mensuales 2026" } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+
+    const byDist = {};
+    for (const s of sectores) {
+      const k = s.distrito || "S/D";
+      byDist[k] = (byDist[k] || 0) + (s.anual_2026_km || 0);
     }
-  ]
-}
+    const topDist = Object.entries(byDist).sort((a,b) => b[1]-a[1]).slice(0,12);
+    new Chart(document.getElementById("chartDistritos"), {
+      type: "bar",
+      data: {
+        labels: topDist.map(d => "D" + d[0]),
+        datasets: [{ label: "Anual 2026 (km)", data: topDist.map(d => d[1]), backgroundColor: "#0f766e" }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "Top Distritos (Anual 2026)" } } }
+    });
+
+    render();
+  </script>
+</body>
+</html>
