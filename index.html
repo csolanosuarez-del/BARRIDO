@@ -10,6 +10,7 @@
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
     .label { font-size: 12px; color: #475569; text-transform: uppercase; }
     .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .error { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1; margin-top: 12px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 14px; }
     th:first-child, td:first-child { text-align: left; }
@@ -28,24 +29,30 @@
   </table>
   <script type="module">
     import { cargarBarrido2026 } from "./js/barrido-loader.js";
-    const fmt = (n) => Number(n).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const data = await cargarBarrido2026();
-    document.getElementById("meta").textContent = `Criterio: ${data.metadata.criterio} | Fuente: ${data.metadata.fuente}`;
-    const m = data.metadata;
-    document.getElementById("cards").innerHTML = `
-      <div class="card"><div class="label">Total Anual</div><div class="val">${fmt(m.total_anual_km)} km</div></div>
-      <div class="card"><div class="label">Manual Anual</div><div class="val">${fmt(m.total_anual_manual_km)} km</div></div>
-      <div class="card"><div class="label">Mecanizado Anual</div><div class="val">${fmt(m.total_anual_mecanizado_km)} km</div></div>
-    `;
-    document.getElementById("tbody").innerHTML = data.mensual.map((r) => `
-      <tr>
-        <td>${r.nombre}</td>
-        <td>${r.dias_calendario}</td>
-        <td>${fmt(r.manual_km)}</td>
-        <td>${fmt(r.mecanizado_km)}</td>
-        <td><strong>${fmt(r.total_km)}</strong></td>
-      </tr>
-    `).join("");
+    const metaEl = document.getElementById("meta");
+    try {
+      const fmt = (n) => Number(n).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const data = await cargarBarrido2026("./data/barrido_emacruz_2026.json");
+      metaEl.textContent = `Criterio: ${data.metadata.criterio} | Fuente: ${data.metadata.fuente}`;
+      const m = data.metadata;
+      document.getElementById("cards").innerHTML = `
+        <div class="card"><div class="label">Total Anual</div><div class="val">${fmt(m.total_anual_km)} km</div></div>
+        <div class="card"><div class="label">Manual Anual</div><div class="val">${fmt(m.total_anual_manual_km)} km</div></div>
+        <div class="card"><div class="label">Mecanizado Anual</div><div class="val">${fmt(m.total_anual_mecanizado_km)} km</div></div>
+      `;
+      document.getElementById("tbody").innerHTML = data.mensual.map((r) => `
+        <tr>
+          <td>${r.nombre}</td>
+          <td>${r.dias_calendario}</td>
+          <td>${fmt(r.manual_km)}</td>
+          <td>${fmt(r.mecanizado_km)}</td>
+          <td><strong>${fmt(r.total_km)}</strong></td>
+        </tr>
+      `).join("");
+    } catch (err) {
+      metaEl.className = "error";
+      metaEl.textContent = `Error al cargar datos: ${err.message}`;
+    }
   </script>
 </body>
 </html>
